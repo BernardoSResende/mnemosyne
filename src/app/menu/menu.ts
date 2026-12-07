@@ -4,10 +4,17 @@ import {
   NgZone,
   OnDestroy,
   OnInit,
-  signal,
+  DOCUMENT,
+  PLATFORM_ID,
   computed,
+  inject,
+  signal,
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
+import { CHAPTERS, Chapter } from '../chapters/chapters.data';
+import type { ReturnFromChapterState } from '../chapter-layout/chapter-layout';
+import { uncoverAfterReturn } from '../chapter-return';
 
 /**
  * Interface representing the positioning and animation data
@@ -19,23 +26,15 @@ interface Circle {
   delay: number;
 }
 
-export interface Chapter {
-  id: string;
-  title: string;
-  description: string;
-  actionText: string;
-  titleFont: string;
-  imageUrl: string;
-  primaryColor: string;
-  secondaryColor: string;
-}
-
 export interface SocialLink {
   id: 'linkedin' | 'github' | 'instagram';
   label: string;
   href: string;
   iconUrl: string;
 }
+
+/** Keep in sync with the liquidReturn animation in menu.scss. */
+const RETURN_DRAIN_MS = 1600;
 
 @Component({
   selector: 'app-menu',
@@ -47,6 +46,32 @@ export class Menu implements OnInit, OnDestroy {
     private router: Router,
     private ngZone: NgZone,
   ) {}
+
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly document = inject(DOCUMENT);
+
+  /** Chapter we are coming back from (router state set by ChapterLayout), if any. */
+  private readonly returnFrom =
+    (
+      inject(Router).currentNavigation()?.extras.state as
+        | Partial<ReturnFromChapterState>
+        | undefined
+    )?.returnFrom ?? null;
+
+  /** While set, that chapter's colour shrinks back into its action button (the dive in reverse). */
+  returningChapterId = signal<string | null>(null);
+
+  /** Pending choreography timers, cleared on destroy so nothing fires after leaving the page. */
+  private readonly timers = new Set<ReturnType<typeof setTimeout>>();
+
+  private after(ms: number, fn: () => void): void {
+    const id = setTimeout(() => {
+      this.timers.delete(id);
+      fn();
+    }, ms);
+    this.timers.add(id);
+  }
+
   // --- PARALLAX STATE ---
   mouseX = signal(0);
   mouseY = signal(0);
@@ -71,79 +96,7 @@ export class Menu implements OnInit, OnDestroy {
   activeChapter = computed(() => this.chapters()[this.activeChapterIndex()]);
 
   // --- CHAPTER DATA ---
-  chapters = signal<Chapter[]>([
-    {
-      id: 'odyssey',
-      title: 'I. ODYSSEY',
-      description: 'Embark in my international internship experience in Germany.',
-      actionText: 'SAIL',
-      titleFont: '"Quintessential",serif',
-      imageUrl: 'Odyssey.png',
-      primaryColor: '#2A9D8F',
-      secondaryColor: '#264653',
-    },
-    {
-      id: 'oceanus',
-      title: 'II. OCEANUS',
-      description: 'See the world (or a tiny part of it) through my lens',
-      actionText: 'EXPLORE',
-      titleFont: '"Fontdiner Swanky", serif',
-      imageUrl: 'Oceanus.png',
-      primaryColor: '#E07A5F',
-      secondaryColor: '#F4F1DE',
-    },
-    {
-      id: 'daedalus',
-      title: 'III. DAEDALUS',
-      description: 'Creativity is a big part of my life. These are some of my projects.',
-      actionText: 'FORGE',
-      titleFont: '"Special Elite", system-ui',
-      imageUrl: 'Daedalus.png',
-      primaryColor: '#FAAE7B',
-      secondaryColor: '#432371',
-    },
-    {
-      id: 'talos',
-      title: 'IV. TALOS',
-      description: 'Software is the foundation of our world. Here are some of my contributions.',
-      actionText: 'BUILD',
-      titleFont: '"Girassol", serif',
-      imageUrl: 'Talos.png',
-      primaryColor: '#F9A8BB',
-      secondaryColor: '#1A1265',
-    },
-    {
-      id: 'elysium',
-      title: 'V. ELYSIUM',
-      description: 'Art is peace in amidst chaos. These are a few of my favorite works.',
-      actionText: 'CLEANSE',
-      titleFont: '"Eagle Lake", serif',
-      imageUrl: 'Elysium.png',
-      primaryColor: '#B5BEDD',
-      secondaryColor: '#470B24',
-    },
-    {
-      id: 'kairos',
-      title: 'VI. KAIROS',
-      description: 'The only thing we really have is the present. This is my current endeavor.',
-      actionText: 'DIVE',
-      titleFont: '"Faculty Glyphic", serif',
-      imageUrl: 'Kairos.png',
-      primaryColor: '#F6E3E5',
-      secondaryColor: '#213F95',
-    },
-    {
-      id: 'prometheus',
-      title: 'VII. PROMETHEUS',
-      description:
-        "Futureseeing is a fool's game, but goals keep us moving. Here's where I'm headed.",
-      actionText: 'IGNITE',
-      titleFont: '"Rye", system-ui',
-      imageUrl: 'Prometheus.png',
-      primaryColor: '#E30B5C',
-      secondaryColor: '#2E1E1F',
-    },
-  ]);
+  readonly chapters = signal<readonly Chapter[]>(CHAPTERS);
 
   readonly socialLinks: SocialLink[] = [
     {
@@ -213,12 +166,48 @@ export class Menu implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.generateCircles();
 
+    // Prerendering runs this on the server, where `window` does not exist.
+    // The curtain itself is shown by CSS on narrow screens, so the server HTML is already correct.
+    if (!this.isBrowser) return;
+
     // Check if the device is mobile on initial load
     if (window.innerWidth <= 768) {
       this.isMobile.set(true);
     } else {
       // If desktop, instantly dismiss the curtain state
       this.curtainDismissed.set(true);
+    }
+
+    if (this.returnFrom) this.reopenChapterSelection(this.returnFrom);
+  }
+
+  /**
+   * Coming back from a chapter: skip the hero and the embark sequence, land settled on that
+   * chapter, and let its colour drain back into the action button it burst out of.
+   */
+  private reopenChapterSelection(chapterId: string): void {
+    // Same tick as the returning classes below, so the chapter's cover hands over directly.
+    uncoverAfterReturn(this.document);
+
+    const index = this.chapters().findIndex((c) => c.id === chapterId);
+    if (index < 0) return;
+
+    this.activeChapterIndex.set(index);
+    this.isSpawningCircles.set(true);
+    this.isEmbarking.set(true);
+    this.isMenuOpen.set(true);
+    this.isSettled.set(true);
+    this.returningChapterId.set(chapterId);
+    this.after(RETURN_DRAIN_MS, () => this.returningChapterId.set(null));
+
+    if (this.isMobile()) {
+      // The curtain was already passed on the way in. Orientation permission, where it
+      // exists, can only be asked for on a tap, so reattach and use it if still granted.
+      this.curtainDismissed.set(true);
+      this.ngZone.runOutsideAngular(() => {
+        this.attachGyroListeners();
+        this.startGyroPump();
+      });
     }
   }
 
@@ -243,6 +232,8 @@ export class Menu implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.timers.forEach(clearTimeout);
+    this.timers.clear();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -435,28 +426,22 @@ export class Menu implements OnInit, OnDestroy {
     this.mouseY.set(0);
 
     // 1. Start the 5s Plunge
-    setTimeout(() => {
+    this.after(1000, () => {
       this.isEmbarking.set(true);
 
       // 2. Wait for Plunge to finish (5s), then Vortex for 1.2s
-      setTimeout(() => {
+      this.after(5000, () => {
         this.isVortexing.set(true);
 
         // 3. Slingshot to the Sidebar and open the Menu
-        setTimeout(() => {
+        this.after(1200, () => {
           this.isVortexing.set(false);
           this.isMenuOpen.set(true);
-          setTimeout(() => {
-            this.isSettled.set(true);
-          }, 2500);
-        }, 1200);
-      }, 5000);
-    }, 1000);
+          this.after(2500, () => this.isSettled.set(true));
+        });
+      });
+    });
   }
-  /**
-   * Rewinds the entire experience back to the start.
-   */
-
   /**
    * Triggers the liquid dive transition into a specific chapter.
    */
@@ -464,14 +449,15 @@ export class Menu implements OnInit, OnDestroy {
     // 1. Lock the button and start the explosion
     this.enteringChapterId.set(chapterId);
 
-    setTimeout(() => {
-      // If chapterId is 'daedalus', this navigates to localhost:4200/daedalus
-      // Which cleanly loads the standalone DaedalusComponent!
-      this.router.navigate([`/chapter`, chapterId]);
-    }, 3500);
+    this.after(3500, () => this.router.navigate(['/chapter', chapterId]));
   }
 
+  /**
+   * Rewinds the experience back to the hero screen.
+   */
   goBack(): void {
+    this.timers.forEach(clearTimeout);
+    this.timers.clear();
     this.isMenuOpen.set(false);
     this.isVortexing.set(false);
     this.isEmbarking.set(false);

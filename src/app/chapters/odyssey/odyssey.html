@@ -1,1 +1,120 @@
-<p>odyssey works!</p>
+<!-- INTRO: the stripes draw in, then recede into the background -->
+<svg class="stripes" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    @for (stripe of stripes; track $index) {
+      <mask
+        [attr.id]="'odyssey-stripe-' + $index"
+        maskUnits="userSpaceOnUse"
+        x="-200"
+        y="-200"
+        width="2000"
+        height="1300"
+      >
+        <path
+          class="stripe-draw"
+          [attr.d]="stripe.centre"
+          [attr.stroke-width]="stripe.maskWidth"
+          [style.stroke-dasharray]="stripe.length"
+          [style.stroke-dashoffset]="stripe.length"
+          [style.animation-delay.s]="stripe.delay"
+        />
+      </mask>
+    }
+  </defs>
+  @for (stripe of stripes; track $index) {
+    <path
+      class="stripe"
+      [attr.d]="stripe.shape"
+      [attr.mask]="'url(#odyssey-stripe-' + $index + ')'"
+    />
+  }
+</svg>
+
+<div class="page">
+  <header class="heading">
+    <h1 class="title">{{ chapter.title }}</h1>
+    <p class="subtitle">
+      Software engineer at Fraunhofer IPT<span class="subtitle-sep"> · </span
+      ><span class="subtitle-dates">2024–2025</span>
+    </p>
+  </header>
+
+  <section
+    class="stage"
+    aria-roledescription="carousel"
+    aria-label="Highlights from Fraunhofer IPT"
+    (pointerdown)="onPointerDown($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerUp($event)"
+  >
+    <div class="photo float">
+      <div class="photo-track" [style.transform]="'translateX(' + index() * -100 + '%)'">
+        @for (slide of slides; track slide.id; let i = $index) {
+          <figure class="photo-slide" [attr.aria-hidden]="i !== index()">
+            @if (slide.image) {
+              <img
+                [src]="slide.image.src"
+                [alt]="slide.image.alt"
+                [style.object-position]="slide.image.position ?? null"
+                draggable="false"
+              />
+            } @else {
+              <div class="photo-placeholder">
+                <span class="photo-placeholder-number">{{
+                  (i + 1).toString().padStart(2, '0')
+                }}</span>
+                <span class="photo-placeholder-label">{{ slide.eyebrow }}</span>
+              </div>
+            }
+          </figure>
+        }
+      </div>
+    </div>
+
+    <div class="cards float float--offset" aria-live="polite">
+      @for (slide of slides; track slide.id; let i = $index) {
+        <article
+          class="card"
+          [class.is-active]="i === index()"
+          [class.is-before]="i < index()"
+          [attr.aria-hidden]="i !== index()"
+        >
+          <p class="card-eyebrow">{{ slide.eyebrow }}</p>
+          <h2 class="card-title">{{ slide.title }}</h2>
+          @if (slide.kpi) {
+            <p class="card-kpi">
+              <strong>{{ slide.kpi.value }}</strong>
+              <span>{{ slide.kpi.label }}</span>
+            </p>
+          }
+          <p class="card-body">{{ slide.body }}</p>
+          @if (slide.tags) {
+            <ul class="card-tags">
+              @for (tag of slide.tags; track tag) {
+                <li>{{ tag }}</li>
+              }
+            </ul>
+          }
+        </article>
+      }
+    </div>
+  </section>
+
+  <nav class="controls" aria-label="Carousel controls">
+    <button class="arrow" type="button" (click)="prev()" aria-label="Previous highlight">←</button>
+    <div class="dots">
+      @for (slide of slides; track slide.id; let i = $index) {
+        <button
+          type="button"
+          class="dot"
+          [class.is-active]="i === index()"
+          (click)="goTo(i)"
+          [attr.aria-label]="'Go to highlight ' + (i + 1)"
+          [attr.aria-current]="i === index()"
+        ></button>
+      }
+    </div>
+    <span class="counter">{{ counter() }}</span>
+    <button class="arrow" type="button" (click)="next()" aria-label="Next highlight">→</button>
+  </nav>
+</div>
