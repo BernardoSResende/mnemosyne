@@ -10,7 +10,8 @@ export interface OdysseySlide {
   body: string;
   kpi?: { value: string; label: string };
   tags?: readonly string[];
-  image?: { src: string; alt: string };
+  /** `position` is the CSS object-position used when the frame is not 4:3 (phones). */
+  image?: { src: string; alt: string; position?: string };
 }
 
 export const ODYSSEY_SLIDES: readonly OdysseySlide[] = [
@@ -19,8 +20,9 @@ export const ODYSSEY_SLIDES: readonly OdysseySlide[] = [
     eyebrow: 'Fraunhofer IPT · Aachen, Germany',
     title: 'Software engineer in applied research',
     body:
-      'Full-stack software engineering at a German applied-research institute: Angular front ' +
-      'ends, Java Spring Boot services and C++ research tools for milling process simulation.',
+      'Full-stack software engineering at a German applied-research institute, from Angular ' +
+      'front ends and Java Spring Boot services to C++ research tools for milling process ' +
+      'simulation. This experience changed my career deeply, and for the better.',
     tags: ['Angular', 'Java Spring Boot', 'C++', 'Python'],
     image: {
       src: '/chapters/odyssey/01-ipt-team.webp',
@@ -69,6 +71,21 @@ export const ODYSSEY_SLIDES: readonly OdysseySlide[] = [
     image: {
       src: '/chapters/odyssey/04-fraunhofer-sign.webp',
       alt: 'A Fraunhofer campus sign in the snow at dusk',
+    },
+  },
+  {
+    id: 'global-team',
+    eyebrow: 'A global team',
+    title: 'Engineering across cultures',
+    body:
+      'I worked day to day in English in a team that brought together people from different ' +
+      'countries and backgrounds. Every culture approached problems a little differently, and ' +
+      'that mix made our work richer and taught me to communicate clearly with anyone.',
+    tags: ['English', 'Cross-cultural teams', 'Collaboration'],
+    image: {
+      src: '/chapters/odyssey/05-handprints.webp',
+      alt: 'Two colleagues smiling with paintbrushes at a handprint painting',
+      position: 'center top', // keep both faces in frame
     },
   },
 ];

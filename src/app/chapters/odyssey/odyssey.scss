@@ -397,6 +397,13 @@ $radius: 20px;
     margin-top: 2px;
     font-size: 0.85rem;
   }
+  // dates get their own line instead of breaking after the separator
+  .subtitle-sep {
+    display: none;
+  }
+  .subtitle-dates {
+    display: block;
+  }
 
   .photo {
     order: 2;

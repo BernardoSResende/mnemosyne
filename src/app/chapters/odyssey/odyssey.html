@@ -33,7 +33,10 @@
 <div class="page">
   <header class="heading">
     <h1 class="title">{{ chapter.title }}</h1>
-    <p class="subtitle">Software engineer at Fraunhofer IPT</p>
+    <p class="subtitle">
+      Software engineer at Fraunhofer IPT<span class="subtitle-sep"> · </span
+      ><span class="subtitle-dates">2024–2025</span>
+    </p>
   </header>
 
   <section
@@ -49,7 +52,12 @@
         @for (slide of slides; track slide.id; let i = $index) {
           <figure class="photo-slide" [attr.aria-hidden]="i !== index()">
             @if (slide.image) {
-              <img [src]="slide.image.src" [alt]="slide.image.alt" draggable="false" />
+              <img
+                [src]="slide.image.src"
+                [alt]="slide.image.alt"
+                [style.object-position]="slide.image.position ?? null"
+                draggable="false"
+              />
             } @else {
               <div class="photo-placeholder">
                 <span class="photo-placeholder-number">{{
