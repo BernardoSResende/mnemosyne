@@ -22,7 +22,8 @@ export const ODYSSEY_SLIDES: readonly OdysseySlide[] = [
     body:
       'Full-stack software engineering at a German applied-research institute, from Angular ' +
       'front ends and Java Spring Boot services to C++ research tools for milling process ' +
-      'simulation. This experience changed my career deeply, and for the better.',
+      'simulation. This experience changed my life deeply, both professionally and personally, ' +
+      'and for the better.',
     tags: ['Angular', 'Java Spring Boot', 'C++', 'Python'],
     image: {
       src: '/chapters/odyssey/01-ipt-team.webp',
