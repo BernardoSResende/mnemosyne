@@ -1,0 +1,17 @@
+@for (link of links; track link.id) {
+  <a
+    class="social-link"
+    [class.social-link--instagram]="link.id === 'instagram'"
+    [href]="link.href"
+    target="_blank"
+    rel="noopener noreferrer"
+    [attr.aria-label]="link.label"
+  >
+    <span
+      class="social-link__glyph"
+      [style.mask-image]="'url(' + link.iconUrl + ')'"
+      [style.-webkit-mask-image]="'url(' + link.iconUrl + ')'"
+      aria-hidden="true"
+    ></span>
+  </a>
+}

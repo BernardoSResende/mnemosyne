@@ -1,4 +1,4 @@
-import { Component, HostListener, computed, signal } from '@angular/core';
+import { Component, HostListener, signal } from '@angular/core';
 import { CHAPTERS } from '../chapters.data';
 import { ODYSSEY_SLIDES } from './odyssey.content';
 import { STRIPES } from './odyssey.stripes';
@@ -21,11 +21,6 @@ export class Odyssey {
   readonly slides = ODYSSEY_SLIDES;
 
   readonly index = signal(0);
-  readonly counter = computed(
-    () =>
-      `${String(this.index() + 1).padStart(2, '0')} / ${String(this.slides.length).padStart(2, '0')}`,
-  );
-
   private swipeStartX: number | null = null;
 
   next(): void {

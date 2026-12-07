@@ -15,6 +15,7 @@ import { Router } from '@angular/router';
 import { CHAPTERS, Chapter } from '../chapters/chapters.data';
 import type { ReturnFromChapterState } from '../chapter-layout/chapter-layout';
 import { uncoverAfterReturn } from '../chapter-return';
+import { SocialLinks } from '../social-links/social-links';
 
 /**
  * Interface representing the positioning and animation data
@@ -26,18 +27,12 @@ interface Circle {
   delay: number;
 }
 
-export interface SocialLink {
-  id: 'linkedin' | 'github' | 'instagram';
-  label: string;
-  href: string;
-  iconUrl: string;
-}
-
 /** Keep in sync with the liquidReturn animation in menu.scss. */
 const RETURN_DRAIN_MS = 1600;
 
 @Component({
   selector: 'app-menu',
+  imports: [SocialLinks],
   templateUrl: './menu.html',
   styleUrls: ['./menu.scss'],
 })
@@ -97,27 +92,6 @@ export class Menu implements OnInit, OnDestroy {
 
   // --- CHAPTER DATA ---
   readonly chapters = signal<readonly Chapter[]>(CHAPTERS);
-
-  readonly socialLinks: SocialLink[] = [
-    {
-      id: 'linkedin',
-      label: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/bernardoo-resende/',
-      iconUrl: '/social/logoLinkedin.png',
-    },
-    {
-      id: 'github',
-      label: 'GitHub',
-      href: 'https://github.com/BernardoSResende',
-      iconUrl: '/social/logoGithub.png',
-    },
-    {
-      id: 'instagram',
-      label: 'Instagram',
-      href: 'https://www.instagram.com/bernardoo_sr/',
-      iconUrl: '/social/logoInsta.png',
-    },
-  ];
 
   // --- NAVIGATION METHODS ---
 

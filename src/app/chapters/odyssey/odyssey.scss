@@ -359,14 +359,6 @@ $radius: 20px;
   }
 }
 
-.counter {
-  min-width: 64px;
-  font-size: 0.85rem;
-  letter-spacing: 2px;
-  text-align: center;
-  opacity: 0.75;
-}
-
 // --- MOBILE: heading, photo, arrows, card; swipe either panel ---------------
 // Order: heading, photo, card, arrows. The cards share one cell (as tall as the
 // longest card) so the arrows never jump between slides, and the photo flexes to
@@ -415,9 +407,12 @@ $radius: 20px;
     order: 3;
     flex: none;
   }
+  // shares the bottom row with the social icons (chapter layout), so it keeps to the left
   .controls {
     order: 4;
     gap: 16px;
+    justify-content: flex-start;
+    align-self: flex-start;
   }
 
   // with no stage box, the photo and cards fade in on their own (the bob keeps transform)
@@ -477,10 +472,6 @@ $radius: 20px;
     height: 42px;
     font-size: 1.1rem;
   }
-
-  .counter {
-    display: none;
-  }
 }
 
 // Short phones (iPhone SE class): tighter type, no subtitle or tags. If it still
@@ -527,6 +518,13 @@ $radius: 20px;
   .arrow {
     width: 38px;
     height: 38px;
+  }
+}
+
+// Narrow phones: tighter controls so they fit beside the social icons
+@media (max-width: 360px) {
+  .controls {
+    gap: 10px;
   }
 }
 

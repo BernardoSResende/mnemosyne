@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { coverForReturn } from '../chapter-return';
 import { CHAPTERS } from '../chapters/chapters.data';
 import { resetPageColor, setPageColor } from '../page-color';
+import { SocialLinks } from '../social-links/social-links';
 
 /** Router state handed to the menu so it reopens on the chapter selection. */
 export interface ReturnFromChapterState {
@@ -12,7 +13,7 @@ export interface ReturnFromChapterState {
 @Component({
   selector: 'app-chapter-layout',
   standalone: true,
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, SocialLinks],
   templateUrl: './chapter-layout.html',
   styleUrls: ['./chapter-layout.scss'],
 })
