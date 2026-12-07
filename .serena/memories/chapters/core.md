@@ -1,0 +1,29 @@
+# Chapter pages — shared contract
+
+## Entry / exit flow
+- In: menu SAIL → `.chapter-action-btn::before` liquid (chapter `primaryColor`) scales up 3.5s → `router.navigate(['/chapter', id])`. Chapter page background MUST be that same `primaryColor` so the handover is seamless.
+- Out: `ChapterLayout.goToMenu()` derives id from URL, calls `coverForReturn(doc, color)` (html `[data-returning]` + `--returning-color`, full-screen `body::after` in `styles.scss`), navigates to `/` with router state `{ returnFrom: id }`.
+- Menu reads `inject(Router).currentNavigation()?.extras.state` in a field initializer (NOT constructor param props: ES2022 class fields run first). `reopenChapterSelection()` in `ngOnInit`: `uncoverAfterReturn()`, sets embark/menu-open/settled + active index, `returningChapterId` for `RETURN_DRAIN_MS` (1600, = `$return-drain` in menu.scss).
+- Why the cover: Angular inserts the routed component one frame BEFORE its first binding pass, so the default hero would flash; also all menu transitions would replay. `.hero-container.chapter-returning *` → `transition: none !important`; the mobile curtain lives outside `.hero-container` and needs its own `.instant` class.
+- New chapters get this for free if their bg is `primaryColor`; no per-chapter code needed.
+
+## Layout rules (user requirements)
+- One screen, no scrolling: `:host { height: 100dvh; overflow: hidden }` on desktop; phones `overflow-y: auto` only as a fallback.
+- Back button is fixed top-left (44px desktop, 38px phone): keep the heading clear of it on phones (side padding ~48px).
+- Panels float with a calm bob (desktop ±12px/6s; phones ±4px/7s, phone gaps ≥18px — larger amplitude made panels touch the UI).
+- Phones (≤768px): content stacks; for carousels arrows go BELOW the card (user disliked arrows between photo and card); give swapped content a fixed-height cell (grid stacking, tallest item) so controls never jump; let the photo `flex: 1 1 0` absorb remaining height.
+- Short phones (`max-height: 640px`, iPhone SE): compact type, hide subtitle/tags.
+- `prefers-reduced-motion`: skip intro and bob.
+- Fonts: chapter `titleFont` via host CSS var; body copy system sans.
+
+## Content & assets
+- Copy lives in `chapters/<id>/<id>.content.ts` (typed, hard-coded), not in templates.
+- Photos: user drops originals in `C:\Users\Bernardo\Downloads`; crop with sharp to 4:3 around the subject (`.rotate()` for EXIF), 1600x1200 WebP q78, metadata stripped (GPS). Optional per-image `position` (object-position) for phone frames that are not 4:3. Never invent facts in copy; flag photo/text mismatches to the user.
+- Reference animations from the user may be videos (Gemini): extract frames with headless Chrome via Playwright (`channel: 'chrome'` decodes H.264; screenshot the <video> element after seek — canvas readback is blocked for file:// video), then recreate in code (SVG/CSS) rather than embedding video.
+
+## Verification recipe
+- Build + test, then serve production (`npm run build`, `PORT=4310 serve:ssr`) — the dev server can serve stale styles.
+- Playwright (scratchpad install): Chrome 1440x900 and 1366x768; WebKit `devices['iPhone 13']` and `['iPhone SE']`. Assert no overflow on every slide, screenshot the intro timeline, and the return flow (chapter colour drains into SAIL, no hero or curtain flash).
+
+## Per-chapter notes
+- Odyssey (Fraunhofer IPT, built): `mem:chapters/odyssey`

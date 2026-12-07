@@ -68,6 +68,12 @@ $color-white: #ffffff;
       pointer-events: none;
     }
 
+    // coming back from a chapter: the curtain was passed already, so it vanishes
+    // instead of fading out over the returning animation
+    &.instant {
+      transition: none;
+    }
+
     .curtain-content {
       display: flex;
       flex-direction: column;
@@ -933,8 +939,9 @@ $color-white: #ffffff;
     transform: translateX(-50%) scale(1.1);
   }
 
-  &.up { top: 40px; }
-  &.down { bottom: 40px; }
+  // clear of the status bar / home indicator when running as a home-screen app
+  &.up { top: calc(40px + env(safe-area-inset-top, 0px)); }
+  &.down { bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ==========================================================================
@@ -960,6 +967,52 @@ $color-white: #ffffff;
     transition: transform 1.4s cubic-bezier(1, 0, 0.8, 0.1),
                 opacity 0.3s ease-in 1.1s,
                 filter 0.3s ease-out !important;
+  }
+}
+
+/* ==========================================================================
+   THE RETURN (CHAPTER -> SELECTION): the dive in reverse
+   The menu opens already settled, covered by the chapter colour, which drains
+   from the screen edges back into the action button; then the UI fades back in.
+   ========================================================================== */
+
+$return-drain: 1.6s; // keep in sync with RETURN_DRAIN_MS in menu.ts
+
+.chapter-container.returning .chapter-action-btn {
+  animation: none; // no ripple while the colour drains
+
+  &::before {
+    animation: liquidReturn $return-drain cubic-bezier(0.55, 0, 0.3, 1) both;
+  }
+}
+
+// The menu is created in its hero state and switched to the settled selection a frame
+// later, so every transition would replay the whole embark; while returning it snaps instead.
+.hero-container.chapter-returning,
+.hero-container.chapter-returning * {
+  transition: none !important;
+}
+
+.hero-container.chapter-returning {
+  .v-formation,
+  .nav-arrow,
+  .social-rail {
+    animation: uiReturn 0.8s ease calc(#{$return-drain} - 0.5s) both;
+  }
+}
+
+@keyframes liquidReturn {
+  from {
+    transform: translate(-50%, -50%) scale(500);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(0);
+  }
+}
+
+@keyframes uiReturn {
+  from {
+    opacity: 0;
   }
 }
 

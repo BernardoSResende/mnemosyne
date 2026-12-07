@@ -4,6 +4,7 @@ import {
   NgZone,
   OnDestroy,
   OnInit,
+  DOCUMENT,
   PLATFORM_ID,
   computed,
   inject,
@@ -12,6 +13,8 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { CHAPTERS, Chapter } from '../chapters/chapters.data';
+import type { ReturnFromChapterState } from '../chapter-layout/chapter-layout';
+import { uncoverAfterReturn } from '../chapter-return';
 
 /**
  * Interface representing the positioning and animation data
@@ -30,6 +33,9 @@ export interface SocialLink {
   iconUrl: string;
 }
 
+/** Keep in sync with the liquidReturn animation in menu.scss. */
+const RETURN_DRAIN_MS = 1600;
+
 @Component({
   selector: 'app-menu',
   templateUrl: './menu.html',
@@ -42,6 +48,18 @@ export class Menu implements OnInit, OnDestroy {
   ) {}
 
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly document = inject(DOCUMENT);
+
+  /** Chapter we are coming back from (router state set by ChapterLayout), if any. */
+  private readonly returnFrom =
+    (
+      inject(Router).currentNavigation()?.extras.state as
+        | Partial<ReturnFromChapterState>
+        | undefined
+    )?.returnFrom ?? null;
+
+  /** While set, that chapter's colour shrinks back into its action button (the dive in reverse). */
+  returningChapterId = signal<string | null>(null);
 
   /** Pending choreography timers, cleared on destroy so nothing fires after leaving the page. */
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
@@ -158,6 +176,38 @@ export class Menu implements OnInit, OnDestroy {
     } else {
       // If desktop, instantly dismiss the curtain state
       this.curtainDismissed.set(true);
+    }
+
+    if (this.returnFrom) this.reopenChapterSelection(this.returnFrom);
+  }
+
+  /**
+   * Coming back from a chapter: skip the hero and the embark sequence, land settled on that
+   * chapter, and let its colour drain back into the action button it burst out of.
+   */
+  private reopenChapterSelection(chapterId: string): void {
+    // Same tick as the returning classes below, so the chapter's cover hands over directly.
+    uncoverAfterReturn(this.document);
+
+    const index = this.chapters().findIndex((c) => c.id === chapterId);
+    if (index < 0) return;
+
+    this.activeChapterIndex.set(index);
+    this.isSpawningCircles.set(true);
+    this.isEmbarking.set(true);
+    this.isMenuOpen.set(true);
+    this.isSettled.set(true);
+    this.returningChapterId.set(chapterId);
+    this.after(RETURN_DRAIN_MS, () => this.returningChapterId.set(null));
+
+    if (this.isMobile()) {
+      // The curtain was already passed on the way in. Orientation permission, where it
+      // exists, can only be asked for on a tap, so reattach and use it if still granted.
+      this.curtainDismissed.set(true);
+      this.ngZone.runOutsideAngular(() => {
+        this.attachGyroListeners();
+        this.startGyroPump();
+      });
     }
   }
 

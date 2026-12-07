@@ -1,0 +1,61 @@
+:host {
+  display: block;
+}
+
+.global-chapter-nav {
+  position: fixed;
+  top: calc(clamp(16px, 3vh, 28px) + env(safe-area-inset-top, 0px)); // clear of the iOS status bar
+  left: calc(clamp(16px, 3vw, 32px) + env(safe-area-inset-left, 0px));
+  z-index: 100;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s ease;
+
+  &:hover {
+    background: #ffffff;
+    color: #012641;
+    transform: scale(1.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+}
+
+.chapter-canvas {
+  display: block;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+@media (max-width: 768px) {
+  .global-chapter-nav {
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    left: calc(14px + env(safe-area-inset-left, 0px));
+  }
+
+  .back-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+  }
+}

@@ -1,6 +1,11 @@
 <nav class="global-chapter-nav">
-  <button class="back-btn" (click)="goToMenu()">
-    <span class="arrow">←</span> RETURN TO MNEMOSYNE
+  <button
+    class="back-btn"
+    type="button"
+    (click)="goToMenu()"
+    aria-label="Back to chapter selection"
+  >
+    <span aria-hidden="true">←</span>
   </button>
 </nav>
 

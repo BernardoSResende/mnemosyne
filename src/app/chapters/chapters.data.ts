@@ -18,7 +18,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     id: 'odyssey',
     title: 'I. ODYSSEY',
-    description: 'Embark in my international internship experience in Germany.',
+    description: 'Embark on my time as a software engineer in Germany.',
     actionText: 'SAIL',
     titleFont: '"Quintessential",serif',
     imageUrl: 'Odyssey.webp',

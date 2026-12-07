@@ -1,5 +1,12 @@
-import { Component } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router'; // 1. Import Router & RouterOutlet
+import { Component, DOCUMENT, inject } from '@angular/core';
+import { Router, RouterOutlet } from '@angular/router';
+import { coverForReturn } from '../chapter-return';
+import { CHAPTERS } from '../chapters/chapters.data';
+
+/** Router state handed to the menu so it reopens on the chapter selection. */
+export interface ReturnFromChapterState {
+  returnFrom: string;
+}
 
 @Component({
   selector: 'app-chapter-layout',
@@ -9,9 +16,16 @@ import { Router, RouterOutlet } from '@angular/router'; // 1. Import Router & Ro
   styleUrls: ['./chapter-layout.scss'],
 })
 export class ChapterLayout {
-  constructor(private router: Router) {}
+  private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
 
   goToMenu(): void {
-    this.router.navigate(['/']);
+    // /chapter/<id>: the id tells the menu which chapter to land on and reverse the dive into
+    const [, chapterId] = this.router.url.split(/[/?#]/).filter(Boolean);
+    const chapter = CHAPTERS.find((c) => c.id === chapterId);
+    if (chapter) coverForReturn(this.document, chapter.primaryColor);
+
+    const state: ReturnFromChapterState = { returnFrom: chapterId };
+    this.router.navigate(['/'], { state });
   }
 }

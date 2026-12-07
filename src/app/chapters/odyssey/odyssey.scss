@@ -1,0 +1,581 @@
+// ==========================================================================
+// I. ODYSSEY: software engineering at Fraunhofer IPT
+// Timeline: the stripes draw in together (0.1s to ~3s), recede into the background,
+// then the heading, carousel and controls rise in.
+// ==========================================================================
+
+$stripe-draw: 2.1s;
+$stripe-curve: cubic-bezier(0.45, 0, 0.25, 1);
+$recede-at: 3.2s;
+$content-at: 3.5s;
+$ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+$white: #ffffff;
+$radius: 20px;
+
+// The whole chapter fits one screen: nothing scrolls, the photo gives up height first.
+:host {
+  position: relative;
+  display: block;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(
+    --odyssey-primary
+  ); // same colour the menu's SAIL dive fills the screen with
+  color: $white;
+  font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+}
+
+// --- STRIPES ---------------------------------------------------------------
+
+.stripes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: recede 1.2s $ease-out $recede-at both;
+}
+
+.stripe {
+  fill: $white;
+}
+
+.stripe-draw {
+  fill: none;
+  stroke: $white;
+  stroke-linecap: butt;
+  // dasharray/offset are set inline to the stripe's length; drawing = offset to 0
+  animation: draw $stripe-draw $stripe-curve both;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes recede {
+  to {
+    opacity: 0.14;
+  }
+}
+
+// --- PAGE ------------------------------------------------------------------
+
+.page {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  box-sizing: border-box;
+  max-width: 1240px;
+  margin: 0 auto;
+  // safe-area insets keep content clear of the status bar / home indicator in the home-screen app
+  padding: calc(clamp(24px, 5dvh, 48px) + env(safe-area-inset-top, 0px)) 48px
+    calc(clamp(20px, 4dvh, 40px) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 4dvh, 40px);
+}
+
+.heading,
+.stage,
+.controls {
+  animation: rise 1s $ease-out both;
+}
+.heading {
+  animation-delay: $content-at;
+}
+.stage {
+  animation-delay: calc(#{$content-at} + 0.15s);
+}
+.controls {
+  animation-delay: calc(#{$content-at} + 0.3s);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+.heading {
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--odyssey-title-font);
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-weight: 400;
+  letter-spacing: 4px;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.25));
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  opacity: 0.8;
+}
+
+// --- STAGE: photo (left) + card (right), one index -------------------------
+
+.stage {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 48px;
+  touch-action: pan-y; // horizontal swipes go to the carousel, vertical scroll stays native
+  user-select: none;
+}
+
+// the same calm bob as the menu's chapter text; the card runs half a cycle behind
+.float {
+  animation: bob 6s ease-in-out infinite;
+  will-change: transform;
+}
+.float--offset {
+  animation-delay: -3s;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.photo {
+  overflow: hidden;
+  border-radius: $radius;
+  aspect-ratio: 4 / 3;
+  max-height: 58dvh; // on short screens the frame gets wider than 4:3 rather than pushing content off
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+  background: var(--odyssey-secondary);
+}
+
+.photo-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.8s $ease-out;
+}
+
+.photo-slide {
+  flex: 0 0 100%;
+  height: 100%;
+  margin: 0;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; // photos are pre-cropped to 4:3 around their subject
+    pointer-events: none;
+  }
+}
+
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.12), transparent 60%),
+    var(--odyssey-secondary);
+}
+
+.photo-placeholder-number {
+  font-family: var(--odyssey-title-font);
+  font-size: clamp(3rem, 8vw, 6rem);
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.photo-placeholder-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+// cards share one grid cell, so the box is as tall as the longest card and never jumps
+.cards {
+  display: grid;
+}
+
+.card {
+  grid-area: 1 / 1;
+  padding: 36px;
+  border-radius: $radius;
+  background: rgba(38, 70, 83, 0.82); // secondary colour, slightly see-through over the stripes
+  backdrop-filter: blur(6px);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(40px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.8s $ease-out,
+    visibility 0s linear 0.8s;
+
+  &.is-before {
+    transform: translateX(-40px);
+  }
+
+  &.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.6s ease 0.1s,
+      transform 0.8s $ease-out,
+      visibility 0s;
+  }
+}
+
+.card-eyebrow {
+  margin: 0 0 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.card-title {
+  margin: 0 0 18px;
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+  line-height: 1.2;
+}
+
+.card-kpi {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 18px;
+
+  strong {
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    line-height: 1;
+    color: var(--odyssey-primary);
+    filter: brightness(1.5);
+  }
+
+  span {
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+}
+
+.card-body {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  opacity: 0.9;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50px;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+  }
+}
+
+// --- CONTROLS: one pair of arrows moves photo and card together -------------
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.arrow {
+  width: 50px;
+  height: 50px;
+  border: 2px solid $white;
+  border-radius: 50%;
+  background: transparent;
+  color: $white;
+  font-size: 1.3rem;
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s ease;
+
+  &:hover {
+    background: $white;
+    color: var(--odyssey-primary);
+    transform: scale(1.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $white;
+    outline-offset: 4px;
+  }
+}
+
+.dots {
+  display: flex;
+  gap: 10px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s ease;
+
+  &.is-active {
+    background: $white;
+    transform: scale(1.4);
+  }
+}
+
+.counter {
+  min-width: 64px;
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  text-align: center;
+  opacity: 0.75;
+}
+
+// --- MOBILE: heading, photo, arrows, card; swipe either panel ---------------
+// Order: heading, photo, card, arrows. The cards share one cell (as tall as the
+// longest card) so the arrows never jump between slides, and the photo flexes to
+// whatever height is left, so everything fits one screen without scrolling.
+
+@media (max-width: 768px) {
+  .page {
+    justify-content: flex-start;
+    gap: 18px;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 16px
+      calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .stage {
+    display: contents;
+  }
+
+  .heading {
+    order: 1;
+    padding: 0 48px; // clear of the back arrow in the top-left corner
+  }
+  .title {
+    font-size: 2rem;
+    letter-spacing: 2px;
+  }
+  .subtitle {
+    margin-top: 2px;
+    font-size: 0.85rem;
+  }
+  // dates get their own line instead of breaking after the separator
+  .subtitle-sep {
+    display: none;
+  }
+  .subtitle-dates {
+    display: block;
+  }
+
+  .photo {
+    order: 2;
+    flex: 1 1 0;
+    min-height: 110px;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+  .cards {
+    order: 3;
+    flex: none;
+  }
+  .controls {
+    order: 4;
+    gap: 16px;
+  }
+
+  // with no stage box, the photo and cards fade in on their own (the bob keeps transform)
+  .photo,
+  .cards {
+    touch-action: pan-y;
+    user-select: none;
+    animation:
+      bob-soft 7s ease-in-out infinite,
+      fade 1s ease calc(#{$content-at} + 0.15s) both;
+  }
+  .cards {
+    animation-delay: -3.5s, calc(#{$content-at} + 0.15s);
+  }
+
+  .card {
+    padding: 18px 20px;
+  }
+  .card-eyebrow {
+    margin-bottom: 6px;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+  }
+  .card-title {
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+  }
+  .card-kpi {
+    margin-bottom: 10px;
+
+    strong {
+      font-size: 1.9rem;
+    }
+    span {
+      font-size: 0.7rem;
+    }
+  }
+  .card-body {
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .card-tags {
+    margin-top: 12px;
+    gap: 6px;
+
+    li {
+      padding: 4px 10px;
+      font-size: 0.7rem;
+    }
+  }
+
+  .arrow {
+    width: 42px;
+    height: 42px;
+    font-size: 1.1rem;
+  }
+
+  .counter {
+    display: none;
+  }
+}
+
+// Short phones (iPhone SE class): tighter type, no subtitle or tags. If it still
+// does not fit, the page scrolls rather than cutting the arrows off.
+@media (max-width: 768px) {
+  :host {
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 768px) and (max-height: 640px) {
+  .page {
+    gap: 12px;
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  }
+  .title {
+    font-size: 1.7rem;
+  }
+  .subtitle,
+  .card-tags {
+    display: none;
+  }
+  .photo {
+    min-height: 90px;
+  }
+  .card {
+    padding: 14px 16px;
+  }
+  .card-title {
+    margin-bottom: 6px;
+    font-size: 1.05rem;
+  }
+  .card-kpi {
+    margin-bottom: 6px;
+
+    strong {
+      font-size: 1.6rem;
+    }
+  }
+  .card-body {
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  .arrow {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+// a few pixels of drift on phones, where the panels sit close together
+@keyframes bob-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+// --- REDUCED MOTION: no intro, no bob; the stripes just sit in the background ----
+
+@media (prefers-reduced-motion: reduce) {
+  .stripe-draw {
+    animation: none;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .stripes {
+    animation: none;
+    opacity: 0.14;
+  }
+
+  .heading,
+  .stage,
+  .controls,
+  .float {
+    animation: none;
+  }
+
+  .photo-track,
+  .card {
+    transition: none;
+  }
+}
