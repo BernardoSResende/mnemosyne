@@ -1,31 +1,24 @@
 <!-- INTRO: the stripes draw in, then recede into the background -->
 <svg class="stripes" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <!-- Each stripe is its centre line stroked wide and dash-drawn, clipped to the tapered
+       outline. A clip path is plain geometry; a mask would be re-rendered as a full-screen
+       image every frame, which made the intro stutter on phones. -->
   <defs>
     @for (stripe of stripes; track $index) {
-      <mask
-        [attr.id]="'odyssey-stripe-' + $index"
-        maskUnits="userSpaceOnUse"
-        x="-200"
-        y="-200"
-        width="2000"
-        height="1300"
-      >
-        <path
-          class="stripe-draw"
-          [attr.d]="stripe.centre"
-          [attr.stroke-width]="stripe.maskWidth"
-          [style.stroke-dasharray]="stripe.length"
-          [style.stroke-dashoffset]="stripe.length"
-          [style.animation-delay.s]="stripe.delay"
-        />
-      </mask>
+      <clipPath [attr.id]="'odyssey-stripe-' + $index">
+        <path [attr.d]="stripe.shape" />
+      </clipPath>
     }
   </defs>
   @for (stripe of stripes; track $index) {
     <path
       class="stripe"
-      [attr.d]="stripe.shape"
-      [attr.mask]="'url(#odyssey-stripe-' + $index + ')'"
+      [attr.d]="stripe.centre"
+      [attr.stroke-width]="stripe.maskWidth"
+      [attr.clip-path]="'url(#odyssey-stripe-' + $index + ')'"
+      [style.stroke-dasharray]="stripe.length"
+      [style.stroke-dashoffset]="stripe.length"
+      [style.animation-delay.s]="stripe.delay"
     />
   }
 </svg>
@@ -56,6 +49,8 @@
                 [src]="slide.image.src"
                 [alt]="slide.image.alt"
                 [style.object-position]="slide.image.position ?? null"
+                [attr.loading]="$first ? 'eager' : 'lazy'"
+                decoding="async"
                 draggable="false"
               />
             } @else {
