@@ -5,6 +5,12 @@
   </div>
 </div>
 
+<!-- Always on top, outside the animated hero: visible on the curtain, through the plunge and
+     the dives, like the rail in the chapter pages. -->
+<nav class="social-rail" aria-label="Social links">
+  <app-social-links />
+</nav>
+
 <main class="hero-container"
       [class.embarking]="isEmbarking()"
       [class.vortexing]="isVortexing()"
@@ -14,10 +20,6 @@
       [class.chapter-returning]="returningChapterId() !== null"
       [style.--x]="mouseX()"
       [style.--y]="mouseY()">
-
-      <nav class="social-rail" [class.hidden]="isMobile() && !curtainDismissed()" aria-label="Social links">
-        <app-social-links />
-      </nav>
 
   <div class="parallax-bg">
     <div class="star-field"></div>
