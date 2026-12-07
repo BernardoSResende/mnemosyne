@@ -229,9 +229,10 @@ $color-white: #ffffff;
    ========================================================================== */
 
 .hero-container {
-  position: relative;
-  height: 100vh;   // fallback for browsers without dvh support
-  height: 100dvh;  // honors the URL bar on mobile Safari / Chrome
+  // Pinned to the whole display, like the curtain: in the iOS home-screen app 100dvh stops
+  // short of the strip under the status bar, which then would not show the screen's colour.
+  position: fixed;
+  inset: 0;
   padding: 2vh 20px;
   box-sizing: border-box;
   overflow: hidden;
