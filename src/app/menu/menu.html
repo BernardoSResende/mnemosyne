@@ -1,5 +1,5 @@
 <!-- THE MOBILE CURTAIN (shown only on narrow screens via CSS, so prerendered HTML is right too) -->
-<div class="mobile-curtain" [class.dismissed]="curtainDismissed()">
+<div class="mobile-curtain" [class.dismissed]="curtainDismissed()" [class.instant]="returningChapterId() !== null">
   <div class="curtain-content">
     <button class="enter-btn" (click)="unlockExperience()">TAP TO ENTER</button>
   </div>

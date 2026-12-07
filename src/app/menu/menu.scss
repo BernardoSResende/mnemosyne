@@ -68,6 +68,12 @@ $color-white: #ffffff;
       pointer-events: none;
     }
 
+    // coming back from a chapter: the curtain was passed already, so it vanishes
+    // instead of fading out over the returning animation
+    &.instant {
+      transition: none;
+    }
+
     .curtain-content {
       display: flex;
       flex-direction: column;
