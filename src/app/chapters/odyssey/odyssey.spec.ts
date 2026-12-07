@@ -38,9 +38,9 @@ describe('Odyssey', () => {
     );
   });
 
-  it('renders one stripe per mask', () => {
+  it('renders one stripe per clip path', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelectorAll('.stripe').length).toBe(component.stripes.length);
-    expect(el.querySelectorAll('mask').length).toBe(component.stripes.length);
+    expect(el.querySelectorAll('clipPath').length).toBe(component.stripes.length);
   });
 });

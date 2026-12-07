@@ -35,13 +35,10 @@ $radius: 20px;
   height: 100%;
   pointer-events: none;
   animation: recede 1.2s $ease-out $recede-at both;
+  will-change: opacity; // fades on its own layer instead of repainting
 }
 
 .stripe {
-  fill: $white;
-}
-
-.stripe-draw {
   fill: none;
   stroke: $white;
   stroke-linecap: butt;
@@ -439,6 +436,9 @@ $radius: 20px;
 
   .card {
     padding: 18px 20px;
+    // the backdrop blur re-renders every frame while the card floats: too costly on phones
+    background: rgba(38, 70, 83, 0.92);
+    backdrop-filter: none;
   }
   .card-eyebrow {
     margin-bottom: 6px;
@@ -557,7 +557,7 @@ $radius: 20px;
 // --- REDUCED MOTION: no intro, no bob; the stripes just sit in the background ----
 
 @media (prefers-reduced-motion: reduce) {
-  .stripe-draw {
+  .stripe {
     animation: none;
     stroke-dashoffset: 0 !important;
   }

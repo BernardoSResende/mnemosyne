@@ -5,7 +5,12 @@ html,
 body {
   margin: 0;
   padding: 0;
-  box-sizing: border-box; /* Matches your hero background to prevent white flashes */
+  box-sizing: border-box;
+}
+
+/* Shows under the status bar in the home-screen app and during overscroll (page-color.ts) */
+html {
+  background: var(--page-color, #012641);
 }
 
 /* Cover for the frame between leaving a chapter and the menu's returning state (chapter-return.ts) */
