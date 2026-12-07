@@ -939,8 +939,9 @@ $color-white: #ffffff;
     transform: translateX(-50%) scale(1.1);
   }
 
-  &.up { top: 40px; }
-  &.down { bottom: 40px; }
+  // clear of the status bar / home indicator when running as a home-screen app
+  &.up { top: calc(40px + env(safe-area-inset-top, 0px)); }
+  &.down { bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ==========================================================================

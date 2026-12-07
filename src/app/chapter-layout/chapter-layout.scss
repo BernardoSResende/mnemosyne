@@ -4,8 +4,8 @@
 
 .global-chapter-nav {
   position: fixed;
-  top: clamp(16px, 3vh, 28px);
-  left: clamp(16px, 3vw, 32px);
+  top: calc(clamp(16px, 3vh, 28px) + env(safe-area-inset-top, 0px)); // clear of the iOS status bar
+  left: calc(clamp(16px, 3vw, 32px) + env(safe-area-inset-left, 0px));
   z-index: 100;
 }
 
@@ -49,8 +49,8 @@
 
 @media (max-width: 768px) {
   .global-chapter-nav {
-    top: 16px;
-    left: 14px;
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    left: calc(14px + env(safe-area-inset-left, 0px));
   }
 
   .back-btn {
