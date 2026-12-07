@@ -14,6 +14,8 @@
 - Phones (≤768px): content stacks; for carousels arrows go BELOW the card (user disliked arrows between photo and card); give swapped content a fixed-height cell (grid stacking, tallest item) so controls never jump; let the photo `flex: 1 1 0` absorb remaining height.
 - Short phones (`max-height: 640px`, iPhone SE): compact type, hide subtitle/tags.
 - `prefers-reduced-motion`: skip intro and bob.
+- Phone performance (iOS GPU cost is NOT reproducible in headless Chrome, even CPU-throttled): no SVG `<mask>` for animated reveals (use `clipPath` + dash-drawn stroke), no `backdrop-filter` on floating/animated panels on phones, `decoding="async"` + lazy for off-screen photos.
+- Status bar (iOS home-screen app, black-translucent): screens are 100dvh and do NOT cover the strip under the status bar, it shows the html background. ChapterLayout sets it via `setPageColor()` (`page-color.ts`); new chapters get it automatically from `primaryColor`.
 - Fonts: chapter `titleFont` via host CSS var; body copy system sans.
 
 ## Content & assets
