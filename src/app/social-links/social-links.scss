@@ -1,0 +1,54 @@
+$icon-color: rgba(255, 255, 255, 0.5); // one grey for LinkedIn, GitHub, Instagram
+$icon-color-hover: rgba(255, 255, 255, 0.85);
+
+:host {
+  display: flex;
+  flex-direction: var(--social-direction, column);
+  align-items: center;
+  gap: var(--social-gap, 18px);
+}
+
+.social-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--social-size, 44px);
+  height: var(--social-size, 44px);
+  border-radius: 12px;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.08);
+  }
+
+  &:hover .social-link__glyph,
+  &:focus-visible .social-link__glyph {
+    background-color: $icon-color-hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.7);
+    outline-offset: 3px;
+  }
+}
+
+// The PNG is used as a mask, so its opaque pixels take one fill colour regardless of the file's greys
+.social-link__glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: $icon-color;
+  transition: background-color 0.25s ease;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-mode: alpha;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+}
+
+.social-link--instagram {
+  border-radius: 22%; // clips the white corners on the PNG
+  overflow: hidden;
+}

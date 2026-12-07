@@ -10,6 +10,8 @@
 ## Layout rules (user requirements)
 - One screen, no scrolling: `:host { height: 100dvh; overflow: hidden }` on desktop; phones `overflow-y: auto` only as a fallback.
 - Back button is fixed top-left (44px desktop, 38px phone): keep the heading clear of it on phones (side padding ~48px).
+- Social icons come from ChapterLayout (shared `app-social-links`, same as the menu): desktop = vertical rail on the left edge (x 28-72px, keep content clear); phones = a row in the bottom-right corner (~100px wide, 86px at <=360px), vertically centred on a 42px controls row. A chapter's bottom controls must keep LEFT of it on phones (Odyssey: `justify-content: flex-start`). A top-right column was tried and rejected: it collided with the photo on iPhone SE.
+- No "01 / 05" counters: the user wants dots only.
 - Panels float with a calm bob (desktop ±12px/6s; phones ±4px/7s, phone gaps ≥18px — larger amplitude made panels touch the UI).
 - Phones (≤768px): content stacks; for carousels arrows go BELOW the card (user disliked arrows between photo and card); give swapped content a fixed-height cell (grid stacking, tallest item) so controls never jump; let the photo `flex: 1 1 0` absorb remaining height.
 - Short phones (`max-height: 640px`, iPhone SE): compact type, hide subtitle/tags.

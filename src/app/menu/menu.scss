@@ -23,8 +23,6 @@ $stagger-delay: 0.25s; // The time between each circle leaving the ring
 $settle-pause: 0.3s;
 $plunge-curve: cubic-bezier(0.8, 0, 0.1, 1);
 $pop-in-curve: cubic-bezier(0.34, 1.56, 0.64, 1);
-$social-icon-color: rgba(255, 255, 255, 0.5); // one gray for LinkedIn, GitHub, Instagram
-$social-icon-color-hover: rgba(255, 255, 255, 0.85);
 $circle-stack-gap-mobile: 56px; // was 90px in desktop formula
 $orbit-radius: 35vmin; // vortex radius: ~35% of the shorter viewport edge, fills the screen on any device
 
@@ -127,7 +125,6 @@ $color-white: #ffffff;
    $social-size-mobile: 32px;
    $social-gap-desktop: 18px;
    $social-gap-mobile: 14px;
-   $instagram-squircle-radius: 22%; // clips white corners on the PNG
 
    .social-rail {
      position: fixed;
@@ -139,51 +136,13 @@ $color-white: #ffffff;
      display: flex;
      flex-direction: column;
      align-items: center;
-     gap: $social-gap-desktop;
+     // sizing for the shared <app-social-links> (social-links.scss)
+     --social-size: #{$social-size-desktop};
+     --social-gap: #{$social-gap-desktop};
 
      pointer-events: auto;
    }
 
-   .social-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: $social-size-desktop;
-    height: $social-size-desktop;
-    border-radius: 12px;
-    opacity: 1;
-    transition: transform 0.2s ease;
-    &:hover {
-      transform: scale(1.08);
-    }
-    &:hover .social-link__glyph,
-    &:focus-visible .social-link__glyph {
-      background-color: $social-icon-color-hover;
-    }
-    &:focus-visible {
-      outline: 2px solid rgba(255, 255, 255, 0.7);
-      outline-offset: 3px;
-    }
-  }
-  .social-link__glyph {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background-color: $social-icon-color;
-    transition: background-color 0.25s ease;
-    mask-size: contain;
-    mask-repeat: no-repeat;
-    mask-position: center;
-    mask-mode: alpha; // opaque pixels = full fill color, regardless of gray in file
-    -webkit-mask-size: contain;
-    -webkit-mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-  }
-  // Remove old per-icon gray tricks (instagram cover/scale, mix-blend, etc.)
-  .social-link--instagram {
-    border-radius: 22%;
-    overflow: hidden;
-  }
   @media (max-width: 768px) {
     // Keep in sync with .nav-arrow.down / .nav-arrow size
     $nav-arrow-bottom: 40px;
@@ -202,7 +161,9 @@ $color-white: #ffffff;
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      gap: $social-gap-mobile;
+      --social-direction: row;
+      --social-size: #{$social-size-mobile};
+      --social-gap: #{$social-gap-mobile};
       z-index: 50;
     }
 
@@ -210,16 +171,6 @@ $color-white: #ffffff;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-    }
-
-    .social-link {
-      width: $social-size-mobile;
-      height: $social-size-mobile;
-      border-radius: 8px;
-    }
-
-    .social-link--instagram {
-      border-radius: $instagram-squircle-radius;
     }
   }
 
