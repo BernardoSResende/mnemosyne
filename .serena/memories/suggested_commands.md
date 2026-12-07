@@ -8,5 +8,7 @@
 
 ## Windows
 - Primary shell is PowerShell 5.1: no `&&`; chain with `;` or `if ($?) { ... }`.
+- PS 5.1 mangles embedded double quotes passed to native exes: write commit messages / PR bodies to a file and use `git commit -F` / `gh pr create --body-file`.
+- git/gh write progress to stderr, which makes `$?` false in PS 5.1 even on success: don't gate the next step on `$?` after `git push`; check `git status -sb` instead.
 - Git Bash also available for POSIX commands.
 - `gh` CLI installed and authenticated (repo remote: github.com/BernardoSResende/mnemosyne).
