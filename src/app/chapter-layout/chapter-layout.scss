@@ -41,10 +41,12 @@
   }
 }
 
+// Pinned to the whole display, status-bar strip included (100dvh stops short of it in the
+// iOS home-screen app), so a chapter's own pixels reach the top edge.
 .chapter-canvas {
+  position: fixed;
+  inset: 0;
   display: block;
-  min-height: 100vh;
-  min-height: 100dvh;
 }
 
 @media (max-width: 768px) {

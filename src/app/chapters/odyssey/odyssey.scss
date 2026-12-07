@@ -16,8 +16,7 @@ $radius: 20px;
 :host {
   position: relative;
   display: block;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%; // the chapter canvas is the whole display
   overflow: hidden;
   background-color: var(
     --odyssey-primary
