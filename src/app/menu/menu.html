@@ -1,11 +1,9 @@
-<!-- THE MOBILE CURTAIN -->
-@if (isMobile()) {
-  <div class="mobile-curtain" [class.dismissed]="curtainDismissed()">
-    <div class="curtain-content">
-      <button class="enter-btn" (click)="unlockExperience()">TAP TO ENTER</button>
-    </div>
+<!-- THE MOBILE CURTAIN (shown only on narrow screens via CSS, so prerendered HTML is right too) -->
+<div class="mobile-curtain" [class.dismissed]="curtainDismissed()">
+  <div class="curtain-content">
+    <button class="enter-btn" (click)="unlockExperience()">TAP TO ENTER</button>
   </div>
-}
+</div>
 
 <main class="hero-container"
       [class.embarking]="isEmbarking()"
@@ -81,6 +79,7 @@
       @for (chapter of chapters(); track chapter.id) {
         <div class="chapter-container"
             [attr.data-title]="chapter.title"
+            [attr.data-chapter]="chapter.id"
             [style.--chapter-color]="chapter.primaryColor"
             [class.reverse]="$index % 2 !== 0"
             [class.transitioning]="enteringChapterId() === chapter.id"

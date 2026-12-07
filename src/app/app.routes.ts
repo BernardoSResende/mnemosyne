@@ -17,6 +17,7 @@ export const routes: Routes = [
     path: 'chapter',
     component: ChapterLayout,
     children: [
+      { path: '', pathMatch: 'full', redirectTo: '/' },
       { path: 'odyssey', component: Odyssey },
       { path: 'oceanus', component: Oceanus },
       { path: 'daedalus', component: Daedalus },
