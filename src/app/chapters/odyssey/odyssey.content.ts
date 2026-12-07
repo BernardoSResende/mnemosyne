@@ -1,7 +1,7 @@
 /**
- * Odyssey: my international internship at Fraunhofer IPT.
+ * Odyssey: software engineering at Fraunhofer IPT.
  * One entry per carousel step: the photo on the left and the card on the right move together.
- * `image` is optional until the photos are added under `public/chapters/odyssey/`.
+ * Photos live in `public/chapters/odyssey/`, pre-cropped to 4:3 around their subject.
  */
 export interface OdysseySlide {
   id: string;
@@ -17,12 +17,15 @@ export const ODYSSEY_SLIDES: readonly OdysseySlide[] = [
   {
     id: 'role',
     eyebrow: 'Fraunhofer IPT · Aachen, Germany',
-    title: 'Full-stack developer in applied research',
+    title: 'Software engineer in applied research',
     body:
-      'An international internship at a German applied-research institute, working across the ' +
-      'whole stack: Angular front ends, Java Spring Boot services and C++ research tools for ' +
-      'milling process simulation.',
+      'Full-stack software engineering at a German applied-research institute: Angular front ' +
+      'ends, Java Spring Boot services and C++ research tools for milling process simulation.',
     tags: ['Angular', 'Java Spring Boot', 'C++', 'Python'],
+    image: {
+      src: '/chapters/odyssey/01-ipt-team.webp',
+      alt: 'The team in front of the Fraunhofer building',
+    },
   },
   {
     id: 'onboarding',
@@ -34,6 +37,10 @@ export const ODYSSEY_SLIDES: readonly OdysseySlide[] = [
       'environment setup, so new engineers could take on Jira tickets on their own while the ' +
       'team grew.',
     kpi: { value: '−75%', label: 'onboarding time · 1+ month → 1 week' },
+    image: {
+      src: '/chapters/odyssey/02-team.webp',
+      alt: 'A group selfie with the team at the office',
+    },
   },
   {
     id: 'engine',
@@ -44,6 +51,10 @@ export const ODYSSEY_SLIDES: readonly OdysseySlide[] = [
       'multithreaded C++ engine, replacing expensive large-matrix computations with algorithmic ' +
       'shortcuts, so researchers can run far more experiment iterations in the same time.',
     kpi: { value: '~92%', label: 'faster simulations · ~6 h → 30 min' },
+    image: {
+      src: '/chapters/odyssey/03-notebook.webp',
+      alt: 'Handwritten maths in a notebook next to a keyboard',
+    },
   },
   {
     id: 'regression',
@@ -55,5 +66,9 @@ export const ODYSSEY_SLIDES: readonly OdysseySlide[] = [
       'columns) with content hashes, and runs a git-diff-style comparison only on the files that ' +
       "don't match, pinpointing discrepancies quickly.",
     tags: ['Python', 'Content hashing', 'Diffing'],
+    image: {
+      src: '/chapters/odyssey/04-fraunhofer-sign.webp',
+      alt: 'A Fraunhofer campus sign in the snow at dusk',
+    },
   },
 ];

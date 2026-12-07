@@ -28,13 +28,15 @@ export interface Stripe {
   delay: number;
 }
 
+// Start times are staggered but close together and out of order, so the stripes arrive
+// roughly at once without moving in lockstep. Each draws over $stripe-draw (odyssey.scss).
 const SPECS: readonly StripeSpec[] = [
-  { p0: [-100, 300], p1: [800, 290], p2: [1380, -40], w0: 26, w1: 6, delay: 0.2 },
-  { p0: [-100, 500], p1: [850, 450], p2: [1560, -40], w0: 48, w1: 8, delay: 0.4 },
-  { p0: [-60, 990], p1: [800, 650], p2: [1680, 130], w0: 80, w1: 8, delay: 0.9 },
-  { p0: [-100, 760], p1: [850, 560], p2: [1680, 20], w0: 120, w1: 12, delay: 1.3 },
-  { p0: [-100, 900], p1: [820, 610], p2: [1680, 80], w0: 30, w1: 5, delay: 1.7 },
-  { p0: [330, 990], p1: [1000, 650], p2: [1680, 230], w0: 60, w1: 6, delay: 2.1 },
+  { p0: [-100, 300], p1: [800, 290], p2: [1380, -40], w0: 26, w1: 6, delay: 0.3 },
+  { p0: [-100, 500], p1: [850, 450], p2: [1560, -40], w0: 48, w1: 8, delay: 0.1 },
+  { p0: [-60, 990], p1: [800, 650], p2: [1680, 130], w0: 80, w1: 8, delay: 0.55 },
+  { p0: [-100, 760], p1: [850, 560], p2: [1680, 20], w0: 120, w1: 12, delay: 0.2 },
+  { p0: [-100, 900], p1: [820, 610], p2: [1680, 80], w0: 30, w1: 5, delay: 0.9 },
+  { p0: [330, 990], p1: [1000, 650], p2: [1680, 230], w0: 60, w1: 6, delay: 0.7 },
 ];
 
 const SAMPLES = 48;
