@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+.global-chapter-nav {
+  position: fixed;
+  top: clamp(16px, 3vh, 28px);
+  left: clamp(16px, 3vw, 32px);
+  z-index: 100;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50px;
+  background: rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+
+  &:hover {
+    background: #ffffff;
+    color: #012641;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  .arrow {
+    font-size: 1rem;
+  }
+}
+
+.chapter-canvas {
+  display: block;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+@media (max-width: 768px) {
+  .back-btn {
+    padding: 8px 14px;
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+  }
+}

@@ -1,0 +1,59 @@
+/**
+ * Odyssey: my international internship at Fraunhofer IPT.
+ * One entry per carousel step: the photo on the left and the card on the right move together.
+ * `image` is optional until the photos are added under `public/chapters/odyssey/`.
+ */
+export interface OdysseySlide {
+  id: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  kpi?: { value: string; label: string };
+  tags?: readonly string[];
+  image?: { src: string; alt: string };
+}
+
+export const ODYSSEY_SLIDES: readonly OdysseySlide[] = [
+  {
+    id: 'role',
+    eyebrow: 'Fraunhofer IPT · Aachen, Germany',
+    title: 'Full-stack developer in applied research',
+    body:
+      'An international internship at a German applied-research institute, working across the ' +
+      'whole stack: Angular front ends, Java Spring Boot services and C++ research tools for ' +
+      'milling process simulation.',
+    tags: ['Angular', 'Java Spring Boot', 'C++', 'Python'],
+  },
+  {
+    id: 'onboarding',
+    eyebrow: 'Documentation as code',
+    title: 'Onboarding cut from a month to a week',
+    body:
+      'A 10+ year-old Angular / Spring Boot application had no map. I wrote Sphinx documentation, ' +
+      'versioned alongside the source, covering business logic, system architecture and ' +
+      'environment setup, so new engineers could take on Jira tickets on their own while the ' +
+      'team grew.',
+    kpi: { value: '−75%', label: 'onboarding time · 1+ month → 1 week' },
+  },
+  {
+    id: 'engine',
+    eyebrow: 'C++ calculation engine',
+    title: 'Six hours of simulation in thirty minutes',
+    body:
+      'I re-engineered the computational core of a milling-tool simulation tool as a new ' +
+      'multithreaded C++ engine, replacing expensive large-matrix computations with algorithmic ' +
+      'shortcuts, so researchers can run far more experiment iterations in the same time.',
+    kpi: { value: '~92%', label: 'faster simulations · ~6 h → 30 min' },
+  },
+  {
+    id: 'regression',
+    eyebrow: 'Differential regression testing',
+    title: 'Proving the new engine right',
+    body:
+      'To validate the new method, I built a Python engine that runs identical simulations on the ' +
+      'validated branch and the new one, fingerprints every CSV output (thousands of rows × ~100 ' +
+      'columns) with content hashes, and runs a git-diff-style comparison only on the files that ' +
+      "don't match, pinpointing discrepancies quickly.",
+    tags: ['Python', 'Content hashing', 'Diffing'],
+  },
+];
