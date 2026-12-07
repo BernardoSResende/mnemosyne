@@ -131,7 +131,9 @@ $color-white: #ffffff;
      left: clamp(12px, 2.5vw, 28px);
      top: 50%;
      transform: translateY(-50%);
-     z-index: 50; // above hero content, below mobile curtain (9999)
+     z-index: 10001; // above everything: hero, mobile curtain (9999), return cover (10000)
+     isolation: isolate;
+     will-change: transform; // its own layer, never painted under the animated hero
 
      display: flex;
      flex-direction: column;
@@ -164,13 +166,6 @@ $color-white: #ffffff;
       --social-direction: row;
       --social-size: #{$social-size-mobile};
       --social-gap: #{$social-gap-mobile};
-      z-index: 50;
-    }
-
-    .social-rail.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
     }
   }
 
@@ -947,8 +942,7 @@ $return-drain: 1.6s; // keep in sync with RETURN_DRAIN_MS in menu.ts
 
 .hero-container.chapter-returning {
   .v-formation,
-  .nav-arrow,
-  .social-rail {
+  .nav-arrow {
     animation: uiReturn 0.8s ease calc(#{$return-drain} - 0.5s) both;
   }
 }

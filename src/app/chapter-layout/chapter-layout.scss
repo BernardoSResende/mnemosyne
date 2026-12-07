@@ -49,7 +49,8 @@
   display: block;
 }
 
-// Same rail as the menu on desktop: a column on the left edge, vertically centred.
+// Same rail, same spot as the menu on desktop (a column on the left edge, vertically centred),
+// so it stays put through the dive and the return.
 .chapter-socials {
   position: fixed;
   top: 50%;
@@ -58,13 +59,6 @@
   transform: translateY(-50%);
   --social-size: 44px;
   --social-gap: 18px;
-  animation: socials-in 0.6s ease 0.8s both; // after the dive has settled
-}
-
-@keyframes socials-in {
-  from {
-    opacity: 0;
-  }
 }
 
 @media (max-width: 768px) {
