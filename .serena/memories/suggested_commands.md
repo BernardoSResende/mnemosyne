@@ -1,5 +1,5 @@
 # Commands
-- `npm start` — dev server at http://localhost:4200
+- `npm start` — dev server at http://localhost:4200. Gotcha: with SSR on, it keeps serving STALE component styles after .scss edits ("No output file changes"). Restart it after deleting `.angular/cache`, or verify against `npm run build` + `serve:ssr`.
 - `npm run build` — production build to `dist/mnemosyne/` (browser + server, prerendered)
 - `npm run serve:ssr:mnemosyne` — serve built SSR output
 - `npm test` — Vitest unit tests (`ng test`; add `--watch=false` for one-shot)
